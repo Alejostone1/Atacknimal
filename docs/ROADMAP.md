@@ -20,7 +20,7 @@ Cada fase sigue el ciclo: explicar → arquitectura → archivos → implementar
 | **10 · Enlace y QR** | ✅ (2026-10-29: un celular real escaneó el QR y entró a la sala en producción) | Compartir | QR generado en el navegador, botón Compartir nativo, vista previa de la sala al abrir un enlace, caducidad de salas (30 min) y de la elección de equipo (3 min) | Un teléfono real escanea y entra a la sala |
 | **10b · Rediseño visual y 20 animales** | ✅ bloques 1–4 (20 animales, balance 0.3.0) | Que el juego se vea y se sienta bien en el celular | Bloque 1: fotos nítidas y hábitats con foto real · Bloque 2: cartas y selección rediseñadas · Bloque 3: combate con efectos · Bloque 4: 9 animales nuevos y balance 0.3.0 (#039) | Cada bloque publicado y revisado en un celular real |
 | **10c · Juego más vivo y más estratégico** | ✅ bloques A–D (26 animales, balance 0.4.0) | Que la portada y la sala parezcan un juego y que cada animal sea fuerte en algo | A: portada animada (Motion) · B: sala con QR animado · C: efectos en combate y final · D: 6 animales nuevos y especialistas marcados (#043–#044) | Cada bloque publicado |
-| **11 · QA** | ⏳ | Robustez | Playwright e2e, red, casos límite | CI en verde |
+| **11 · QA** | ✅ 26 pruebas e2e en 3 dispositivos | Robustez | Playwright e2e (web y servidor reales), red, casos límite y accesibilidad; 5 fallos corregidos (#045–#046) | CI en verde |
 | **12 · Balance** | ⏳ | Ajuste fino | Habilidades una a una, informes por animal, atributo y hábitat | Umbrales de BALANCE §7.2 |
 | **13 · Seguridad** | ⏳ | 🔒 | Lista de ARCHITECTURE §10 | Revisión de seguridad |
 | **14 · Deploy** | ⏳ | Producción | Contenedores, entornos, observabilidad, backups | Entorno de staging |

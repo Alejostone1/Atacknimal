@@ -6,3 +6,6 @@ docs/diseno/
 # La documentación se escribe a mano (tablas en español con emojis).
 *.md
 tools/curator/out/
+
+apps/e2e/test-results
+apps/e2e/playwright-report

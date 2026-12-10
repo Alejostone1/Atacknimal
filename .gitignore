@@ -13,3 +13,7 @@ tools/curator/out/
 
 # Datos locales de PGlite (servidor en desarrollo)
 .data/
+
+# Resultados de las pruebas e2e (Playwright)
+apps/e2e/test-results/
+apps/e2e/playwright-report/

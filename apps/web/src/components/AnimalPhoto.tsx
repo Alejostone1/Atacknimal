@@ -9,6 +9,8 @@ interface AnimalPhotoProps {
   className?: string | undefined;
   /** Ancho con que se muestra (atributo `sizes`); por defecto, el de cada variante. */
   sizes?: string | undefined;
+  /** El nombre ya está escrito al lado (por ejemplo, en una carta): la foto no lo repite. */
+  decorative?: boolean;
 }
 
 const DEFAULT_SIZES = {
@@ -20,7 +22,13 @@ const DEFAULT_SIZES = {
  * Foto real enlazada al proveedor (hotlink) y recortada por CSS según su punto focal:
  * no se generan archivos derivados (docs/ASSETS.md §4).
  */
-export function AnimalPhoto({ entry, variant = 'card', className, sizes }: AnimalPhotoProps) {
+export function AnimalPhoto({
+  entry,
+  variant = 'card',
+  className,
+  sizes,
+  decorative = false,
+}: AnimalPhotoProps) {
   const { image } = entry;
   const classes = [styles.frame, styles[variant], className].filter(Boolean).join(' ');
   if (image === undefined) {
@@ -36,7 +44,7 @@ export function AnimalPhoto({ entry, variant = 'card', className, sizes }: Anima
     <div className={classes}>
       <img
         {...photoSet(image, sizes ?? DEFAULT_SIZES[variant])}
-        alt={`${entry.name} (${entry.scientificName})`}
+        alt={decorative ? '' : `${entry.name} (${entry.scientificName})`}
         loading={variant === 'hero' ? 'eager' : 'lazy'}
         decoding="async"
         style={{

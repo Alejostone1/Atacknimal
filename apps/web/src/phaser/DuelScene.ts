@@ -80,6 +80,8 @@ export interface PresentRequest {
  */
 export class DuelScene extends Phaser.Scene {
   private shownKey: string | null = null;
+  /** El duelo terminó: cuando no quede nada en movimiento, el bucle se duerme (decisión #045). */
+  private settled = false;
 
   constructor() {
     super('duel');
@@ -118,6 +120,15 @@ export class DuelScene extends Phaser.Scene {
     });
     const pending = this.registry.get('presentation') as PresentRequest | undefined;
     if (pending !== undefined) this.present(pending);
+  }
+
+  /**
+   * Un duelo resuelto es una imagen fija: seguir dibujando a 60 fps solo gasta batería (y un núcleo
+   * entero sin GPU). Al acabar las animaciones el bucle se detiene; un duelo nuevo, un cambio de
+   * tamaño o volver a la pestaña lo despiertan y, si no hay nada que mover, vuelve a dormirse.
+   */
+  override update(): void {
+    if (this.settled && this.tweens.getTweens().length === 0) this.game.loop.sleep();
   }
 
   /** Chispa redonda y esquirla alargada, en blanco para teñirlas por emisor. */
@@ -162,13 +173,19 @@ export class DuelScene extends Phaser.Scene {
     if (key === 'presentation') this.present(value as PresentRequest);
   };
 
-  /** Al cambiar el tamaño se redibuja el estado final (sin repetir la animación). */
+  /**
+   * Al cambiar el tamaño se redibuja el estado final (sin repetir la animación). Se vuelve a
+   * avisar de que terminó: si el cambio llega a mitad de la animación, reset() borra el aviso
+   * pendiente y "Continuar" no se destacaba nunca (fallo encontrado en la Fase 11). Avisar dos
+   * veces no importa. Si las fotos aún se están cargando, ya dibujará la carga al terminar.
+   */
   private readonly redraw = (): void => {
     this.cameras.main.setZoom(this.dpr);
     const pending = this.registry.get('presentation') as PresentRequest | undefined;
     if (pending === undefined || this.shownKey !== pending.data.key) return;
+    if (this.load.isLoading()) return;
     this.reset();
-    this.build({ ...pending.data, reduceMotion: true }, () => undefined);
+    this.build({ ...pending.data, reduceMotion: true }, pending.onDone);
   };
 
   private reset(): void {
@@ -200,7 +217,13 @@ export class DuelScene extends Phaser.Scene {
 
   /* ---------- Construcción ---------- */
 
-  private build(data: DuelPresentation, onDone: () => void): void {
+  private build(data: DuelPresentation, done: () => void): void {
+    this.settled = false;
+    this.game.loop.wake();
+    const onDone = (): void => {
+      this.settled = true;
+      done();
+    };
     const { width: W, height: H } = this.viewSize;
     const animate = !data.reduceMotion;
 
@@ -734,7 +757,11 @@ export class DuelScene extends Phaser.Scene {
           duration: 900,
           ease: 'Sine.InOut',
           yoyo: true,
-          repeat: -1,
+          // Late unos segundos y se queda fijo: así la escena puede dormirse.
+          repeat: 2,
+          onComplete: () => {
+            glow.setAlpha(0.55);
+          },
         });
       } else {
         glow.setAlpha(0.55);

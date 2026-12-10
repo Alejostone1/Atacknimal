@@ -27,7 +27,13 @@ const SOFTWARE: readonly { name: string; license: string; url: string }[] = [
 function CreditItem({ name, image }: { name: string; image: AnimalImage | HabitatImage }) {
   return (
     <li className={styles.item}>
-      <img src={image.thumbnailUrl} alt="" loading="lazy" className={styles.thumb} />
+      <img
+        src={image.thumbnailUrl}
+        alt=""
+        loading="lazy"
+        crossOrigin="anonymous"
+        className={styles.thumb}
+      />
       <div>
         <p className={styles.animal}>{name}</p>
         <p className={styles.meta}>

@@ -32,7 +32,14 @@ const ENGINE_FORBIDDEN_IMPORTS = [
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', 'docs/diseno/**'],
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/coverage/**',
+      'docs/diseno/**',
+      'apps/e2e/test-results/**',
+      'apps/e2e/playwright-report/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,

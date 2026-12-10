@@ -29,6 +29,7 @@ npm run check
 | `npm run lint` | ESLint, incluidas las reglas de arquitectura del motor |
 | `npm run typecheck` | `tsc` en cada paquete |
 | `npm test` / `npm run test:watch` | Vitest |
+| `npm run test:e2e` | Playwright: la web y el servidor reales en escritorio, Android e iPhone (`apps/e2e`). Informe en `apps/e2e/playwright-report` |
 
 ## Reglas del proyecto
 
@@ -53,7 +54,7 @@ docs/          documentación (análisis, reglas, balance, arquitectura, API, ba
 docs/diseno/   material de diseño original (no se edita)
 packages/      paquetes compartidos (engine, content, sim, protocol)
 tools/         herramientas de desarrollo (curator)
-apps/          aplicaciones (web, server)
+apps/          aplicaciones (web, server) y pruebas de extremo a extremo (e2e)
 ```
 
 Las carpetas nuevas se crean cuando empieza la fase que las necesita, no antes ([ROADMAP.md](docs/ROADMAP.md)).

@@ -104,6 +104,21 @@ describe('partida local contra el rival provisional', () => {
     expect(useMatch.getState().view?.result).toEqual({ winner: 'B', reason: 'concede' });
   });
 
+  it('rendirse mientras se muestra un duelo lleva directo al final', () => {
+    useMatch.getState().start(TEAM, 'normal', 3);
+    for (let i = 0; i < 10 && useMatch.getState().presenting === null; i++) {
+      const view = useMatch.getState().view;
+      if (view === null) break;
+      if (currentActor(view) === HUMAN) {
+        useMatch.getState().act(firstLegal(view));
+      } else useMatch.getState().opponentStep();
+    }
+    expect(useMatch.getState().presenting).not.toBeNull();
+    useMatch.getState().concede();
+    expect(useMatch.getState().presenting).toBeNull();
+    expect(useMatch.getState().view?.result).toEqual({ winner: 'B', reason: 'concede' });
+  });
+
   it('una acción ilegal deja un error legible y no cambia la partida', () => {
     useMatch.getState().start(TEAM, 'normal', 1);
     const before = useMatch.getState().view;

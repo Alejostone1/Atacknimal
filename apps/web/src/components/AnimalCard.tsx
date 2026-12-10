@@ -33,6 +33,7 @@ export function AnimalCard({ entry, to, onToggle, slot, blocked = false }: Anima
           entry={entry}
           className={styles.photo}
           sizes="(min-width: 720px) 360px, 75vw"
+          decorative
         />
         <span className={styles.shine} aria-hidden="true" />
         <div className={styles.title}>
@@ -44,6 +45,7 @@ export function AnimalCard({ entry, to, onToggle, slot, blocked = false }: Anima
             <span className={styles.slash} aria-hidden="true">
               <ClawMark />
             </span>
+            <span className="visually-hidden">En tu equipo, puesto {slot}.</span>
             <span className={styles.slot} aria-hidden="true">
               <span className="mono">{slot}</span>
             </span>
@@ -77,7 +79,6 @@ export function AnimalCard({ entry, to, onToggle, slot, blocked = false }: Anima
         className={className}
         aria-pressed={chosen}
         aria-disabled={blocked}
-        aria-label={`${entry.name}${chosen ? `, en tu equipo (puesto ${String(slot)})` : ''}`}
         onClick={blocked ? undefined : onToggle}
         {...tiltHandlers}
       >

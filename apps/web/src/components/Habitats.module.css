@@ -85,8 +85,14 @@
   border-left-color: color-mix(in srgb, var(--habitat) 50%, transparent);
 }
 
+/* Hostil: se apaga el fondo y el icono, no el texto (contraste AA, Fase 11). */
 .tile.hostile {
-  opacity: 0.6;
+  background: color-mix(in srgb, var(--c-moss) 45%, transparent);
+  border-left-style: dashed;
+}
+
+.tile.hostile svg {
+  opacity: 0.5;
 }
 
 .habitat {

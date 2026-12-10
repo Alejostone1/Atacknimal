@@ -23,7 +23,8 @@ describe('AnimalCard', () => {
     expect(screen.getByRole('heading', { name: 'Lobo' })).toBeTruthy();
     expect(screen.getByText('Canis lupus')).toBeTruthy();
     expect(screen.getByText('Percepción')).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Lobo (Canis lupus)' })).toBeTruthy();
+    // La foto es decorativa: el nombre ya está escrito en la carta y no se lee dos veces.
+    expect(screen.queryByRole('img', { name: 'Lobo (Canis lupus)' })).toBeNull();
   });
 
   it('al formar el equipo es un interruptor que anuncia su puesto', () => {
@@ -33,7 +34,8 @@ describe('AnimalCard', () => {
         <AnimalCard entry={wolf} onToggle={onToggle} slot={2} />
       </MemoryRouter>,
     );
-    const button = screen.getByRole('button', { name: 'Lobo, en tu equipo (puesto 2)' });
+    // El nombre accesible incluye todo lo que se ve (WCAG 2.5.3), con el puesto anunciado.
+    const button = screen.getByRole('button', { name: /^Lobo .*En tu equipo, puesto 2/ });
     expect(button.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(button);
     expect(onToggle).toHaveBeenCalledOnce();

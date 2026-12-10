@@ -235,3 +235,31 @@ El usuario pidió: una portada que parezca un juego, con más movimiento y la fi
 - **Ajustes tras simular** (3 rondas de 30 000 partidas): los especialistas en **Percepción** salían débiles (8 picos: casi siempre hay quien la defienda) y los de **Defensa/Resistencia**, fuertes. Orca cambia Percepción por **Velocidad**; Orangután, por **Resistencia**; Búho real cambia su valle de Defensa a Fuerza; se retocan hábitats (Pingüino neutral en Tierra, Pitón neutral en Agua y Tierra, Perezoso neutral en Agua, Cóndor adaptado a Tierra y neutral en Agua, Orangután adaptado a Tierra, Lobo adaptado a Árboles, León adaptado a Árboles, Búho adaptado a Tierra, Murciélago neutral en Agua) y algunos picos.
 - **Fotos:** se descartó un dibujo a lápiz propuesto para el Perezoso; Ardilla y Colibrí, cambiadas por fotos más nítidas (ASSETS §10). En estado `proposed`.
 - **Limitación conocida:** el indicador "presente en los 20 mejores equipos" no es fiable con 26 animales (14 950 equipos, unas 4 partidas por equipo en la muestra): muchos equipos empatan al 100 % y el orden decide la lista. Pendiente de corregir en la herramienta de simulación (Fase 12).
+
+## Fase 11 · QA (2026-12-10)
+
+### #045 Pruebas de extremo a extremo con Playwright
+
+- **Qué se prueba:** la web compilada (`vite preview`) y el servidor de juego reales, jugados como una persona en el navegador. Paquete nuevo `apps/e2e` (Playwright 1.64.1 y axe-core 4.14.0); se ejecuta con `npm run test:e2e` y en la CI (trabajo `e2e`, que sube el informe si falla).
+- **Qué cubre (26 pruebas, 51 ejecuciones entre los 3 dispositivos):**
+  - navegación, colección (26 animales, buscador), fichas, ajustes, créditos y páginas inexistentes;
+  - partidas completas contra la IA Fácil y Difícil, "Jugar otra vez", abandonar y los límites del equipo;
+  - salas online 1 vs 1 y 2 vs 2 con 2 y 4 navegadores: código, QR, vista previa del enlace, duelos reales y abandono;
+  - errores al unirse: sala inexistente, código corto, sala llena y apodo vacío; la sala se cierra si el anfitrión se va;
+  - red: recargar en mitad de la partida, salir de la página y volver, y perder por no volver a tiempo;
+  - animaciones completas (Phaser) y accesibilidad WCAG 2.1 AA (problemas graves o críticos) en 9 pantallas.
+- **Dispositivos:** escritorio (Chrome), Android (Pixel 7) e iPhone 13 (WebKit). En los celulares se omite lo que necesita varios navegadores y las animaciones completas: sin GPU, dibujar a 3× píxeles es tan lento que el duelo no acaba a tiempo.
+- **Cada prueba falla si hay errores en la consola del navegador**, salvo los esperados: el 404 de una sala inexistente y la conexión cortada en las pruebas de red.
+- **Las partidas online terminan abandonando** tras unos duelos reales. Las partidas completas con 4 clientes ya las juega `apps/server/src/server.test.ts`, y en el navegador tardaban más de 4 minutos.
+- **El servidor de pruebas** usa almacenamiento en memoria, el puerto 3101 y 6 s de margen de reconexión (en producción, 60 s).
+- **Descartado:** probar contra producción (Vercel/Render) en cada cambio. Dependería del servidor gratuito dormido y crearía salas reales.
+
+### #046 Cinco fallos encontrados por las pruebas (corregidos)
+
+1. **Abandonar durante un duelo no llevaba al final:** se quedaba en el resultado del duelo y había que pulsar "Ver resultado". Ahora va directo a la derrota (`matchStore.concede`, con test unitario).
+2. **La escena de combate dibujaba sin parar:** con el duelo ya resuelto (una imagen fija) seguía a 60 fps. Sin GPU ocupaba un núcleo entero (medido: 1,03 s de CPU por segundo → 0,001), y en un celular gasta batería. Ahora el bucle de Phaser se duerme cuando no queda nada en movimiento y despierta con un duelo nuevo o al cambiar de tamaño. El brillo del ganador late 3 veces en lugar de para siempre.
+3. **Fotos bloqueadas en el combate en celulares (CORS):** el `<img>` pedía la foto grande sin CORS; Phaser pedía después la misma URL con CORS y el navegador reutilizaba la copia sin permiso. Pasaba con el Colibrí y otras fotos de iNaturalist. Ahora todas las fotos se piden en modo CORS (`photoSet`); Wikimedia e iNaturalist lo permiten.
+4. **Accesibilidad (WCAG 2.5.3 y 1.4.3):** las cartas de selección y de ataque/defensa tenían un nombre para lectores de pantalla distinto del texto visible, lo que confunde al control por voz. Ahora el nombre sale del contenido y la foto de la carta es decorativa. La afinidad "Hostil" de la ficha no tenía contraste suficiente: ahora se apaga el fondo y no el texto.
+5. **"Continuar" no se destacaba nunca si la pantalla cambiaba de tamaño durante la animación del duelo** (una foto que termina de cargar, una barra de desplazamiento, girar el celular). La escena redibujaba el estado final pero perdía el aviso de que había terminado. Ahora lo repite al redibujar, y no redibuja mientras aún carga las fotos.
+
+**Equipo de desarrollo:** este PC tiene una NVIDIA GeForce 210 (2009) y 8 GB de RAM. Basta para la web 2D, pero las pruebas con muchos navegadores a la vez van lentas y no sirve para motores 3D (la versión 3D está pendiente de decidir).

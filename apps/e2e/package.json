@@ -1,0 +1,15 @@
+{
+  "name": "@atacknimal/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pruebas de extremo a extremo de ATACKNIMAL con Playwright: la web y el servidor reales, jugados como una persona.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.64.1"
+  }
+}

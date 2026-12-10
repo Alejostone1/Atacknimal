@@ -211,6 +211,8 @@ export const useMatch = create<MatchStoreState>()((set, get) => ({
   },
 
   concede: () => {
+    // Abandonar mientras se muestra un duelo lleva directo al final, sin pasar por "Continuar".
+    set({ presenting: null });
     get().act({ type: 'concede' });
   },
 

@@ -31,7 +31,6 @@ export function CardChoice({
       type="button"
       className={styles.cardChoice}
       aria-pressed={pressed}
-      aria-label={label}
       disabled={disabled}
       onClick={onSelect}
     >
@@ -45,7 +44,9 @@ export function CardChoice({
           }}
         />
       )}
-      <span className={styles.choiceText}>
+      {/* Lo que oye un lector de pantalla; lo visible es el mismo dato abreviado (WCAG 2.5.3). */}
+      <span className="visually-hidden">{label}</span>
+      <span className={styles.choiceText} aria-hidden="true">
         <span className={styles.choiceName}>{entry?.name ?? 'Carta'}</span>
         {detail !== undefined && <span className={styles.choiceDetail}>{detail}</span>}
         <span className={styles.choiceHp} data-low={ratio <= 0.3}>

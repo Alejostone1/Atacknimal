@@ -22,6 +22,13 @@ export interface PhotoSet {
   readonly src: string;
   readonly srcSet: string | undefined;
   readonly sizes: string;
+  /**
+   * Todas las fotos se piden en modo CORS. La escena de combate (Phaser) las carga así para
+   * dibujarlas en WebGL; si un <img> pidió antes la misma URL sin CORS, el navegador reutiliza
+   * esa copia sin permiso y bloquea la de Phaser (pasaba en celulares, que piden la foto grande).
+   * Wikimedia e iNaturalist responden con Access-Control-Allow-Origin: *.
+   */
+  readonly crossOrigin: 'anonymous';
 }
 
 function commons(image: PhotoSource): string[] {
@@ -56,5 +63,6 @@ export function photoSet(image: PhotoSource, sizes: string): PhotoSet {
     src: image.thumbnailUrl,
     srcSet: candidates.length > 0 ? candidates.join(', ') : undefined,
     sizes,
+    crossOrigin: 'anonymous',
   };
 }

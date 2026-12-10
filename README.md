@@ -23,7 +23,7 @@
 | 10 · Enlace y QR | ✅ Cerrada (probada con un celular real) | QR y Compartir en la sala · decisión #038 |
 | 10b · Rediseño visual y 20 animales | ✅ Cerrada (fotos nuevas pendientes de aprobar) | Decisiones #039–#042 · [`docs/BALANCE.md`](docs/BALANCE.md) §15 |
 | 10c · Juego más vivo y 26 animales | ✅ Cerrada (fotos nuevas pendientes de aprobar) | Decisiones #043–#044 · [`docs/BALANCE.md`](docs/BALANCE.md) §16 |
-| 11 · QA | ⏳ | — |
+| 11 · QA | ✅ Cerrada | Decisiones #045–#046 · `npm run test:e2e` |
 
 Hoja de ruta completa: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -48,6 +48,12 @@ Para comprobar todo el proyecto:
 
 ```bash
 npm run check
+```
+
+Pruebas de extremo a extremo: arrancan solas la web y el servidor. La primera vez hay que instalar los navegadores con `npx playwright install chromium webkit` dentro de `apps/e2e`.
+
+```bash
+npm run test:e2e
 ```
 
 Más detalles en [`CONTRIBUTING.md`](CONTRIBUTING.md).
