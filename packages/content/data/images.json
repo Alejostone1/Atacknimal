@@ -272,7 +272,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "eagle-owl",
@@ -295,7 +295,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "lion",
@@ -318,7 +318,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "gorilla",
@@ -341,7 +341,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "orca",
@@ -364,7 +364,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "peregrine-falcon",
@@ -387,7 +387,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "hippopotamus",
@@ -410,7 +410,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "python",
@@ -433,7 +433,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "polar-bear",
@@ -456,7 +456,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "flying-fox",
@@ -479,7 +479,7 @@
       "y": 0.4
     },
     "retrievedAt": "2026-10-30",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "andean-condor",
@@ -502,7 +502,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-30",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "orangutan",
@@ -525,7 +525,7 @@
       "y": 0.45
     },
     "retrievedAt": "2026-10-30",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "sloth",
@@ -548,7 +548,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-30",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "red-squirrel",
@@ -571,7 +571,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-30",
-    "status": "proposed"
+    "status": "approved"
   },
   {
     "animalId": "hummingbird",
@@ -594,6 +594,6 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-30",
-    "status": "proposed"
+    "status": "approved"
   }
 ]

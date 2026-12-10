@@ -19,7 +19,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed",
+    "status": "approved",
     "habitat": "air"
   },
   {
@@ -42,7 +42,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed",
+    "status": "approved",
     "habitat": "land"
   },
   {
@@ -65,7 +65,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed",
+    "status": "approved",
     "habitat": "trees"
   },
   {
@@ -88,7 +88,7 @@
       "y": 0.5
     },
     "retrievedAt": "2026-10-29",
-    "status": "proposed",
+    "status": "approved",
     "habitat": "water"
   }
 ]

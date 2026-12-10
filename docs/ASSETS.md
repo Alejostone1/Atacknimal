@@ -112,9 +112,9 @@ Los hábitats se eligen con una foto real a sangre (decisión #039), con las mis
 | Tierra | Árbol solitario en un brezal abierto (Delleboersterheide, Países Bajos) | Dominicus Johannes Bergsma | CC BY-SA 4.0 |
 | Árboles | Beech Forest, Great Otway National Park | Dietmar Rabich | CC BY-SA 4.0 |
 
-Se descartó una primera foto de Agua (*Les otaries du Cap*) porque mostraba lobos marinos. Los créditos completos están en la pantalla **Créditos**. Estado: `proposed` hasta que el usuario las revise en el celular.
+Se descartó una primera foto de Agua (*Les otaries du Cap*) porque mostraba lobos marinos. Los créditos completos están en la pantalla **Créditos**. Estado: `approved` (2026-12-10).
 
-## 9. Fotos de los 9 animales nuevos (Fase 10b, estado `proposed`)
+## 9. Fotos de los 9 animales nuevos (Fase 10b, aprobadas el 2026-12-10)
 
 Buscadas con `npm run curate -- search` y revisadas una a una en la galería. Se descartaron varias propuestas automáticas: un cuadro de Henri Rousseau (*La Bohémienne endormie*) para el León, una vitrina de esqueletos para el Gorila, un paisaje de hielo sin oso para el Oso polar, una orca de espectáculo en Loro Parque y una pitón tan camuflada que no se veía. Para el Gorila se eligió una foto con autor identificado porque la mejor candidata no lo tenía y su licencia (CC BY-SA 2.5) obliga a citarlo. Al Hipopótamo se le ajustó el punto focal (mira a la derecha).
 
@@ -132,7 +132,7 @@ Buscadas con `npm run curate -- search` y revisadas una a una en la galería. Se
 
 Pendientes de la aprobación del usuario (`npm run curate -- approve all`).
 
-## 10. Fotos de los 6 animales nuevos (Fase 10c, estado `proposed`)
+## 10. Fotos de los 6 animales nuevos (Fase 10c, aprobadas el 2026-12-10)
 
 Buscadas con `npm run curate -- search` y revisadas una a una. Se descartó la propuesta automática del Perezoso, que era un **dibujo a lápiz** de un archivo histórico (no es una foto), y se cambiaron la Ardilla y el Colibrí por fotos más nítidas y con más color (ardilla roja con penachos; colibrí macho con la cabeza magenta). Al Orangután y al Murciélago se les ajustó el punto focal.
 

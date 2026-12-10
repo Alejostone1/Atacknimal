@@ -5,7 +5,7 @@
  *   npm run curate -- propose               Propone la mejor candidata para cada animal sin foto
  *   npm run curate -- pick <animal> <#>     Elige otra candidata (número de la galería)
  *   npm run curate -- focus <animal> <x> <y> Punto que debe verse al recortar (0–1)
- *   npm run curate -- approve <animal|all>  Marca como aprobada tras revisarla una persona
+ *   npm run curate -- approve <animal|hábitat|all>  Aprueba la foto (o el fondo) tras revisarla una persona
  *   npm run curate -- habitats              Busca fotos de los 4 hábitats (galería en out/)
  *   npm run curate -- habitat <hábitat> <#> Elige la foto de un hábitat (queda propuesta)
  */
@@ -174,6 +174,22 @@ switch (command) {
         .map((i) => i.animalId)
         .join(', ')}`,
     );
+    // Los fondos de hábitat se aprueban con "all" o con el nombre del hábitat (air, water…).
+    const habitats = habitatImageSchema
+      .array()
+      .parse(JSON.parse(readFileSync(HABITATS_FILE, 'utf8')))
+      .map((image) =>
+        image.status === 'proposed' && (target === 'all' || image.habitat === target)
+          ? { ...image, status: 'approved' as const }
+          : image,
+      );
+    writeJson(HABITATS_FILE, habitats);
+    log(
+      `Fondos aprobados: ${habitats
+        .filter((i) => i.status === 'approved')
+        .map((i) => i.habitat)
+        .join(', ')}`,
+    );
     break;
   }
 
@@ -246,6 +262,6 @@ switch (command) {
   case undefined:
   default:
     throw new Error(
-      'Comandos: facts | search | propose | pick <animal> <#> | approve <animal|all>',
+      'Comandos: facts | search | propose | pick <animal> <#> | approve <animal|hábitat|all>',
     );
 }
