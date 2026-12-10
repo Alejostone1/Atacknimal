@@ -1,4 +1,9 @@
-import { computeValue, getDefenseOptions, type PlayerView } from '@atacknimal/engine';
+import {
+  computeValue,
+  defenderBonusAt,
+  getDefenseOptions,
+  type PlayerView,
+} from '@atacknimal/engine';
 import { ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { getHabitatImage } from '@atacknimal/content';
@@ -23,8 +28,13 @@ export function DefensePanel({ view }: { view: PlayerView }) {
     const card = view.cards[id];
     const profile = card === undefined ? undefined : view.roster[card.animalId];
     if (profile === undefined || options.forced) return 0;
-    return computeValue(profile, attribute, habitat, view.ruleset, view.ruleset.defenderBonus)
-      .effective;
+    return computeValue(
+      profile,
+      attribute,
+      habitat,
+      view.ruleset,
+      defenderBonusAt(view.ruleset, view.duelNumber),
+    ).effective;
   };
   const chosen = cardId === null ? undefined : findEntry(view.cards[cardId]?.animalId);
 

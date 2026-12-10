@@ -1,7 +1,7 @@
 import { getAnimal, type BalanceSet, type Target } from '@atacknimal/content';
 import type { ATTRIBUTES } from '@atacknimal/engine';
 import { HABITATS, type AnimalId } from '@atacknimal/engine';
-import { winRate, type BalanceStats, type UseTally } from './stats.ts';
+import { winRate, type BalanceStats, type Tally, type UseTally } from './stats.ts';
 
 export type Status = 'ok' | 'warn' | 'alert';
 
@@ -70,7 +70,10 @@ export function animalMetrics(stats: BalanceStats, balance: BalanceSet): AnimalM
         name: getAnimal(id).name,
         winRate: rate,
         status: evaluate(rate, balance.targets.animalWinRate),
-        topTeamPresence: top.filter(([key]) => key.split('+').includes(id)).length / top.length,
+        topTeamPresence:
+          top.length === 0
+            ? 0
+            : top.filter(([key]) => key.split('+').includes(id)).length / top.length,
         attackShare: ratio(attacks.uses, stats.duels),
         attackWinRate: ratio(attacks.wins, attacks.uses),
       };
@@ -216,6 +219,9 @@ export function renderMarkdown(stats: BalanceStats, balance: BalanceSet, meta: R
     '',
     `## Los ${String(TOP_TEAMS)} mejores equipos`,
     '',
+    `Solo equipos con ${String(MIN_TEAM_MATCHES)} partidas o más, ordenados por el win rate que tienen casi ` +
+      'seguro (límite inferior de Wilson al 95 %); la tabla muestra el win rate medido.',
+    '',
     '| # | Equipo | Win rate |',
     '|---|---|---|',
     ...topTeams(stats).map(
@@ -240,11 +246,33 @@ export function renderAnimalsCsv(stats: BalanceStats, balance: BalanceSet): stri
   return [header, ...rows, ''].join('\n');
 }
 
-function topTeams(stats: BalanceStats): [string, number][] {
+/** Partidas mínimas para que un equipo entre en la lista de los mejores. */
+export const MIN_TEAM_MATCHES = 10;
+
+/**
+ * Límite inferior del intervalo de Wilson al 95 %: el win rate que el equipo tiene casi seguro.
+ * Con 26 animales hay 14 950 equipos y cada uno juega pocas partidas en una muestra: ordenar por
+ * el win rate a secas premiaba la suerte (un 3 de 3 = 100 %). Así, un 9 de 10 queda por debajo
+ * de un 45 de 50 (Fase 12, #048).
+ */
+export function wilsonLowerBound(tally: Tally): number {
+  const n = tally.matches;
+  if (n === 0) return 0;
+  const z = 1.96;
+  const p = winRate(tally);
+  const centre = p + (z * z) / (2 * n);
+  const spread = z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n);
+  return (centre - spread) / (1 + (z * z) / n);
+}
+
+/** Los mejores equipos con partidas suficientes, ordenados por el límite de Wilson. */
+export function topTeams(stats: Pick<BalanceStats, 'teams'>): [string, number][] {
   return [...stats.teams.entries()]
-    .map(([key, tally]): [string, number] => [key, winRate(tally)])
+    .filter(([, tally]) => tally.matches >= MIN_TEAM_MATCHES)
+    .map(([key, tally]): [string, number, number] => [key, wilsonLowerBound(tally), winRate(tally)])
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, TOP_TEAMS);
+    .slice(0, TOP_TEAMS)
+    .map(([key, , rate]) => [key, rate]);
 }
 
 function usageTable<K extends string>(

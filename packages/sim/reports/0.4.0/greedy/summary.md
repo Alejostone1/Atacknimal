@@ -1,6 +1,6 @@
 # Informe de balance · ruleset 0.4.0 · política `greedy`
 
-> 100.000 partidas 1v1 · 2.431.526 duelos · muestra de 100000 emparejamientos · semilla 1 · 714 s
+> 100.000 partidas 1v1 · 2.431.526 duelos · muestra de 100000 emparejamientos · semilla 1 · 760 s
 > Objetivos y umbrales: `packages/content/data/balance/0.4.0.json` (docs/BALANCE.md §7.2).
 > Leyenda: ✅ dentro del objetivo · ⚠️ fuera del objetivo · 🔴 fuera del umbral de alerta.
 
@@ -10,7 +10,6 @@
 - ⚠️ Duelos por partida (media): 24.3
 - ⚠️ Pitón reticulada: win rate 55.6 %
 - ⚠️ Búho real: win rate 44.2 %
-- ⚠️ Cóndor andino: presente en el 55.0 % de los 20 mejores equipos
 
 ## Partida
 
@@ -29,32 +28,32 @@
 
 | Animal | Win rate | Estado | En los 20 mejores equipos | % de ataques | Win rate atacando |
 |---|---|---|---|---|---|
-| Pitón reticulada | 55.6 % | ⚠️ | 30.0 % | 4.2 % | 89.0 % |
-| Hipopótamo | 54.9 % | ✅ | 30.0 % | 3.9 % | 91.5 % |
-| Rinoceronte | 53.7 % | ✅ | 10.0 % | 4.4 % | 85.7 % |
+| Pitón reticulada | 55.6 % | ⚠️ | 40.0 % | 4.2 % | 89.0 % |
+| Hipopótamo | 54.9 % | ✅ | 40.0 % | 3.9 % | 91.5 % |
+| Rinoceronte | 53.7 % | ✅ | 35.0 % | 4.4 % | 85.7 % |
 | Pingüino | 53.6 % | ✅ | 20.0 % | 4.4 % | 88.4 % |
-| Colibrí | 53.4 % | ✅ | 5.0 % | 4.0 % | 88.5 % |
-| Oso pardo | 53.2 % | ✅ | 30.0 % | 3.1 % | 92.1 % |
-| Oso polar | 52.9 % | ✅ | 15.0 % | 3.8 % | 90.5 % |
-| Perezoso | 52.8 % | ✅ | 10.0 % | 4.4 % | 89.3 % |
-| Elefante | 52.6 % | ✅ | 5.0 % | 4.4 % | 83.0 % |
+| Colibrí | 53.4 % | ✅ | 45.0 % | 4.0 % | 88.5 % |
+| Oso pardo | 53.2 % | ✅ | 20.0 % | 3.1 % | 92.1 % |
+| Oso polar | 52.9 % | ✅ | 0.0 % | 3.8 % | 90.5 % |
+| Perezoso | 52.8 % | ✅ | 15.0 % | 4.4 % | 89.3 % |
+| Elefante | 52.6 % | ✅ | 15.0 % | 4.4 % | 83.0 % |
 | Gorila | 52.4 % | ✅ | 15.0 % | 4.3 % | 87.9 % |
 | Murciélago | 51.1 % | ✅ | 20.0 % | 3.6 % | 88.5 % |
-| Águila real | 50.0 % | ✅ | 10.0 % | 3.4 % | 88.2 % |
+| Águila real | 50.0 % | ✅ | 5.0 % | 3.4 % | 88.2 % |
 | Halcón peregrino | 49.7 % | ✅ | 10.0 % | 3.8 % | 88.0 % |
-| Ballena | 49.5 % | ✅ | 30.0 % | 4.5 % | 87.7 % |
-| Tigre | 49.2 % | ✅ | 10.0 % | 3.1 % | 91.2 % |
-| Cóndor andino | 48.9 % | ✅ | 55.0 % | 3.5 % | 90.0 % |
-| Jaguar | 48.2 % | ✅ | 20.0 % | 3.6 % | 87.5 % |
-| Cocodrilo | 47.9 % | ✅ | 20.0 % | 3.7 % | 86.1 % |
-| Orca | 47.8 % | ✅ | 0.0 % | 4.2 % | 86.0 % |
-| Tiburón blanco | 47.2 % | ✅ | 10.0 % | 4.0 % | 87.7 % |
-| Guepardo | 47.2 % | ✅ | 15.0 % | 4.2 % | 83.4 % |
-| Ardilla | 46.4 % | ✅ | 0.0 % | 3.4 % | 88.0 % |
-| Orangután | 46.0 % | ✅ | 15.0 % | 3.7 % | 89.4 % |
-| León | 46.0 % | ✅ | 5.0 % | 3.3 % | 90.4 % |
+| Ballena | 49.5 % | ✅ | 10.0 % | 4.5 % | 87.7 % |
+| Tigre | 49.2 % | ✅ | 20.0 % | 3.1 % | 91.2 % |
+| Cóndor andino | 48.9 % | ✅ | 10.0 % | 3.5 % | 90.0 % |
+| Jaguar | 48.2 % | ✅ | 10.0 % | 3.6 % | 87.5 % |
+| Cocodrilo | 47.9 % | ✅ | 15.0 % | 3.7 % | 86.1 % |
+| Orca | 47.8 % | ✅ | 10.0 % | 4.2 % | 86.0 % |
+| Tiburón blanco | 47.2 % | ✅ | 5.0 % | 4.0 % | 87.7 % |
+| Guepardo | 47.2 % | ✅ | 5.0 % | 4.2 % | 83.4 % |
+| Ardilla | 46.4 % | ✅ | 10.0 % | 3.4 % | 88.0 % |
+| Orangután | 46.0 % | ✅ | 10.0 % | 3.7 % | 89.4 % |
+| León | 46.0 % | ✅ | 15.0 % | 3.3 % | 90.4 % |
 | Lobo | 45.4 % | ✅ | 0.0 % | 3.6 % | 88.9 % |
-| Búho real | 44.2 % | ⚠️ | 10.0 % | 3.3 % | 89.5 % |
+| Búho real | 44.2 % | ⚠️ | 0.0 % | 3.3 % | 89.5 % |
 
 ## Atributos (elegidos por el atacante)
 
@@ -128,25 +127,27 @@ simulación (sin que los bots se adapten). Sirve para dimensionar cambios de reg
 
 ## Los 20 mejores equipos
 
+Solo equipos con 10 partidas o más, ordenados por el win rate que tienen casi seguro (límite inferior de Wilson al 95 %); la tabla muestra el win rate medido.
+
 | # | Equipo | Win rate |
 |---|---|---|
-| 1 | Cóndor andino, Oso pardo, Búho real, Elefante | 100.0 % |
-| 2 | Cóndor andino, Oso pardo, Águila real, Jaguar | 100.0 % |
-| 3 | Cóndor andino, Guepardo, Pingüino, Rinoceronte | 100.0 % |
-| 4 | Cóndor andino, Cocodrilo, Gorila, Colibrí | 100.0 % |
-| 5 | Cóndor andino, Cocodrilo, Pitón reticulada, Tigre | 100.0 % |
-| 6 | Cóndor andino, Búho real, Jaguar, Perezoso | 100.0 % |
-| 7 | Cóndor andino, Murciélago, Hipopótamo, Pitón reticulada | 100.0 % |
-| 8 | Cóndor andino, Águila real, Orangután, Pitón reticulada | 100.0 % |
-| 9 | Cóndor andino, Hipopótamo, León, Pingüino | 100.0 % |
-| 10 | Cóndor andino, Pingüino, Pitón reticulada, Tigre | 100.0 % |
-| 11 | Cóndor andino, Halcón peregrino, Pitón reticulada, Rinoceronte | 100.0 % |
-| 12 | Ballena, Oso pardo, Cocodrilo, Murciélago | 100.0 % |
-| 13 | Ballena, Guepardo, Gorila, Oso polar | 100.0 % |
-| 14 | Ballena, Guepardo, Tiburón blanco, Orangután | 100.0 % |
-| 15 | Ballena, Cocodrilo, Jaguar, Oso polar | 100.0 % |
-| 16 | Ballena, Murciélago, Hipopótamo, Perezoso | 100.0 % |
-| 17 | Ballena, Gorila, Oso polar, Pitón reticulada | 100.0 % |
-| 18 | Oso pardo, Murciélago, Tiburón blanco, Hipopótamo | 100.0 % |
-| 19 | Oso pardo, Hipopótamo, Jaguar, Orangután | 100.0 % |
-| 20 | Oso pardo, Hipopótamo, Pingüino, Halcón peregrino | 100.0 % |
+| 1 | Cocodrilo, Colibrí, Pingüino, Pitón reticulada | 100.0 % |
+| 2 | Elefante, Halcón peregrino, Rinoceronte, Tigre | 100.0 % |
+| 3 | Hipopótamo, Colibrí, León, Perezoso | 100.0 % |
+| 4 | Hipopótamo, Colibrí, Pingüino, Pitón reticulada | 100.0 % |
+| 5 | Oso pardo, Elefante, Colibrí, Tigre | 95.2 % |
+| 6 | Oso pardo, Orca, Ardilla, Tigre | 100.0 % |
+| 7 | Hipopótamo, Colibrí, Pitón reticulada, Ardilla | 100.0 % |
+| 8 | Cóndor andino, Hipopótamo, León, Pingüino | 100.0 % |
+| 9 | Cóndor andino, Halcón peregrino, Pitón reticulada, Rinoceronte | 100.0 % |
+| 10 | Ballena, Guepardo, Tiburón blanco, Orangután | 100.0 % |
+| 11 | Oso pardo, Hipopótamo, Jaguar, Orangután | 100.0 % |
+| 12 | Oso pardo, Colibrí, Orca, Rinoceronte | 100.0 % |
+| 13 | Cocodrilo, Murciélago, Gorila, Pingüino | 100.0 % |
+| 14 | Águila real, Hipopótamo, Pitón reticulada, Rinoceronte | 94.7 % |
+| 15 | Murciélago, Gorila, Hipopótamo, Jaguar | 100.0 % |
+| 16 | Murciélago, Hipopótamo, León, Perezoso | 100.0 % |
+| 17 | Colibrí, Pitón reticulada, Rinoceronte, Perezoso | 100.0 % |
+| 18 | Colibrí, Pitón reticulada, Rinoceronte, Tigre | 100.0 % |
+| 19 | Ballena, Cocodrilo, Murciélago, Gorila | 96.4 % |
+| 20 | Elefante, Colibrí, Pitón reticulada, Rinoceronte | 94.1 % |

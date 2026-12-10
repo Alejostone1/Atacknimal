@@ -34,6 +34,9 @@ export const rulesetSchema = z.strictObject({
   teamAttributeLock: nonNegativeInt,
   habitatCooldown: nonNegativeInt,
   hiddenTeams: z.boolean(),
+  // Compensaciones del segundo jugador (Fase 12). Las versiones anteriores no las llevan.
+  openingDefenderBonus: z.number().nonnegative().default(0),
+  secondTeamHpBonus: nonNegativeInt.default(0),
 });
 
 const range = z.strictObject({ min: z.number(), max: z.number() });

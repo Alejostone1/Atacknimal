@@ -16,6 +16,8 @@ export const RULESET_V0_1: Ruleset = {
   maxDuels: 30,
   abilitiesEnabled: false,
   defenderBonus: 0,
+  openingDefenderBonus: 0,
+  secondTeamHpBonus: 0,
   teamAttributeLock: 0,
   habitatCooldown: 0,
   hiddenTeams: false,

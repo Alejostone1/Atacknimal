@@ -4,6 +4,7 @@ export type { Affinity, Attribute, Habitat } from './domain.ts';
 
 // Configuración y contenido
 export type { DamageRules, Ruleset } from './ruleset.ts';
+export { defenderBonusAt } from './ruleset.ts';
 export type { AnimalId, AnimalProfile } from './roster.ts';
 export { createMatch, MatchConfigError } from './match.ts';
 export type { MatchConfig, PlayerConfig } from './match.ts';

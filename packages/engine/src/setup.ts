@@ -67,12 +67,30 @@ function createCard(state: MatchState, ownerId: PlayerId, animalId: AnimalId): C
   };
 }
 
+/** Vitalidad extra para las cartas del equipo que no empieza (`ruleset.secondTeamHpBonus`). */
+function withSecondTeamBonus(state: MatchState, firstTeam: TeamId): MatchState['cards'] {
+  const bonus = state.ruleset.secondTeamHpBonus;
+  if (bonus === 0) return state.cards;
+  const second = new Set(state.players.filter((p) => p.team !== firstTeam).map((p) => p.id));
+  return Object.fromEntries(
+    Object.entries(state.cards).map(([id, card]) => [
+      id,
+      second.has(card.ownerId) ? { ...card, hp: card.hp + bonus, maxHp: card.maxHp + bonus } : card,
+    ]),
+  );
+}
+
 /** Sorteo del primer equipo atacante y primer turno (docs/GAME_RULES.md §3.3). */
 function startMatch(state: MatchState): Transition {
   const [draw, rng] = nextInt(state.rng, 2);
   const firstTeam: TeamId = draw === 0 ? 'A' : 'B';
   const turnOrder = buildTurnOrder(state.players, firstTeam);
-  const withOrder: MatchState = { ...state, rng, turnOrder };
+  const withOrder: MatchState = {
+    ...state,
+    rng,
+    turnOrder,
+    cards: withSecondTeamBonus(state, firstTeam),
+  };
   const turn = resolveTurn(withOrder, 0);
   invariant(turn, 'No hay ningún turno jugable al empezar la partida.');
 

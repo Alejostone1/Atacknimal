@@ -9,7 +9,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { expectedMax } from '@atacknimal/engine';
 import { greedyPolicy, randomPolicy } from './policies.ts';
-import { evaluate, marginSplit } from './report.ts';
+import { evaluate, marginSplit, MIN_TEAM_MATCHES, topTeams, wilsonLowerBound } from './report.ts';
 import { playMatch } from './runner.ts';
 import { allTeams, simulate } from './simulate.ts';
 import { BalanceStats } from './stats.ts';
@@ -142,5 +142,26 @@ describe('evaluaciÃ³n de objetivos', () => {
     [0.6, 'alert'],
   ])('%f â†’ %s', (value, status) => {
     expect(evaluate(value, target)).toBe(status);
+  });
+});
+
+describe('los mejores equipos', () => {
+  it('un 9 de 10 queda por debajo de un 45 de 50', () => {
+    expect(wilsonLowerBound({ matches: 10, wins: 9, draws: 0 })).toBeLessThan(
+      wilsonLowerBound({ matches: 50, wins: 45, draws: 0 }),
+    );
+    expect(wilsonLowerBound({ matches: 0, wins: 0, draws: 0 })).toBe(0);
+  });
+
+  it('ignora los equipos con pocas partidas aunque las ganen todas', () => {
+    const teams = new Map([
+      ['a+b+c+d', { matches: MIN_TEAM_MATCHES - 1, wins: MIN_TEAM_MATCHES - 1, draws: 0 }],
+      ['e+f+g+h', { matches: 40, wins: 30, draws: 0 }],
+      ['i+j+k+l', { matches: 40, wins: 20, draws: 0 }],
+    ]);
+    expect(topTeams({ teams })).toEqual([
+      ['e+f+g+h', 0.75],
+      ['i+j+k+l', 0.5],
+    ]);
   });
 });

@@ -19,6 +19,7 @@ import { cooldownsAfterAttack, isHabitatBlocked, isTeamAttributeBlocked } from '
 import { getDefenseOptions } from './legal.ts';
 import { isLocked, locksAfterDuel } from './locks.ts';
 import { checkOutcome } from './outcome.ts';
+import { defenderBonusAt } from './ruleset.ts';
 import { getCard, getPlayer, getProfile, isActive } from './queries.ts';
 import type { CardId, CardState, Declaration, MatchState, PlayerId } from './state.ts';
 import { resolveTurn } from './turns.ts';
@@ -130,7 +131,7 @@ function resolveDuel(
         attribute,
         habitat,
         ruleset,
-        ruleset.defenderBonus,
+        defenderBonusAt(ruleset, state.duelNumber),
       );
   const attackerValue = attackerBreakdown.effective;
   const defenderValue = defenderBreakdown?.effective ?? 0;

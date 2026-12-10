@@ -263,3 +263,30 @@ El usuario pidió: una portada que parezca un juego, con más movimiento y la fi
 5. **"Continuar" no se destacaba nunca si la pantalla cambiaba de tamaño durante la animación del duelo** (una foto que termina de cargar, una barra de desplazamiento, girar el celular). La escena redibujaba el estado final pero perdía el aviso de que había terminado. Ahora lo repite al redibujar, y no redibuja mientras aún carga las fotos.
 
 **Equipo de desarrollo:** este PC tiene una NVIDIA GeForce 210 (2009) y 8 GB de RAM. Basta para la web 2D, pero las pruebas con muchos navegadores a la vez van lentas y no sirve para motores 3D (la versión 3D está pendiente de decidir).
+
+## Fase 12 · Balance (2026-12-10)
+
+### ✅ #047 Habilidades de los animales: ninguna por ahora (opción A)
+
+Las habilidades están desactivadas desde 0.1.0 (#010) para medir primero el balance base, que ya está casi en rango (0.4.0, BALANCE §16). El motor tiene el hueco previsto (`abilityModifier`), pero el sistema no está construido. Hay 6 candidatas aprobadas (GAME_RULES §15): Rinoceronte, Lobo, Cocodrilo, Elefante, Pingüino y Águila real. Los otros 20 animales no tienen ninguna.
+
+- **A. Sin habilidades por ahora.** La Fase 12 se dedica a ajustar el balance base y la herramienta de medición. Es lo más simple y el juego ya se entiende bien, pero los animales se diferencian solo por sus números y hábitats.
+- **B. Solo las 6 candidatas aprobadas**, una a una y con simulación antes y después (máximo +3 puntos de win rate cada una, BALANCE §6). Requiere construir el sistema de habilidades guiado por datos y mostrarlas en la carta y en el combate. Inconveniente: 6 animales con habilidad y 20 sin ella. Además, dos candidatas (Cocodrilo "+10 al defender en Agua" y Pingüino "−25 % de daño en Agua") son bonificaciones por hábitat, justo el tipo que §6 pide evitar; habría que rediseñarlas.
+- **C. Una habilidad para cada uno de los 26 animales.** Da más variedad y personalidad, pero hay que diseñar 20 habilidades nuevas y equilibrar 26 una a una: es la opción más larga (varias semanas de simulación en este PC) y la que más complica explicar las reglas.
+
+**Decidido (2026-12-10): A ahora y C como fase propia más adelante**, según la recomendación (el usuario: "lo que mejor siga para pulir el juego"). El balance base aún tiene alertas por cerrar (primer jugador 52,6 %, Pitón 55,6 %, Búho real 44,2 %, duración 24,3), y las habilidades lo moverían todo. Con 6 habilidades sueltas el juego quedaría desigual. Es mejor cerrar bien el balance base y después diseñar las habilidades de los 26 a la vez, con reglas comunes.
+
+### Plan de la Fase 12 (no depende de #047)
+
+1. **Herramienta:** "los 20 mejores equipos" exigirá un mínimo de partidas por equipo (hoy no es fiable con 14 950 equipos). Informes por atributo y por hábitat junto al de animales.
+2. **Medir también con la IA Difícil**, además de la Normal (`greedy`).
+3. **Cerrar las alertas de 0.4.0:** primer jugador ≤ 52 % (probando las compensaciones de BALANCE §7.3 una a una), Pitón, Búho real y la duración media. Resultado: balance 0.5.0 con su informe.
+
+### ✅ #048 Balance 0.5.0: compensar a quien no empieza y acortar la partida
+
+- **Problema:** en 0.4.0 quien empezaba ganaba el 52,6 % con la IA Normal y el 53,8 % con la Difícil (objetivo 48–52 %), y las partidas duraban 24,3–24,9 duelos (objetivo 16–24).
+- **Opciones medidas** (experimento `048`, IA Difícil): ventaja extra del defensor en el primer duelo (+8/+16/+24), o vitalidad extra para el equipo que no empieza (+5/+10/+15). Las dos son reglas nuevas del motor (`openingDefenderBonus` y `secondTeamHpBonus`), con valor 0 en las versiones anteriores.
+- **Elegido:** **+8 en el primer duelo**: es fácil de explicar y el juego ya lo enseña en el desglose ("+26 defensa"). La vitalidad extra compensaba demasiado incluso con +5. Para la duración, **daño 22–50** (antes 20–45).
+- **Retoques de perfil:** Lobo (Ataque y Velocidad 68), Búho real (Agilidad 77, Resistencia 65) y Pitón (Ataque 65, Resistencia 70).
+- **Resultado:** ninguna alerta con la IA Normal ni con la Difícil en 100 000 partidas cada una (BALANCE §17). Las partidas ya guardadas conservan su versión: 0.4.0 sigue disponible para reproducirlas.
+- **Herramienta:** la lista de "los 20 mejores equipos" exige 10 partidas por equipo y ordena por el límite inferior de Wilson. Los experimentos pueden elegir la IA que juega (`policy`).

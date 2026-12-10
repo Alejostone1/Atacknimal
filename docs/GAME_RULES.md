@@ -1,6 +1,6 @@
 # ATACKNIMAL · Reglas del juego
 
-> **Ruleset vigente: 0.2.0** (equipos ocultos, ventaja defensiva +5, Hostil −10; decisiones #028 y #029). Validado por simulación: [BALANCE.md](BALANCE.md) §13.
+> **Ruleset vigente: 0.5.0** (equipos ocultos, ventaja defensiva +18 y +8 más en el primer duelo, hábitat ±15, daño 22–50; decisiones #028, #029, #044 y #048). Validado por simulación: [BALANCE.md](BALANCE.md) §17.
 > El ruleset 0.1.0 se conserva para comparar. Los ejemplos de §18 y los tests del motor usan 0.1.0.
 > Este documento es la **fuente de verdad** del motor de reglas (`packages/engine`). Si el código y este documento no coinciden, es un error de uno de los dos y se corrige explícitamente.
 > Los valores numéricos no se escriben en el código: viven en el *ruleset* versionado (ver §14 y [BALANCE.md](BALANCE.md)).
@@ -141,7 +141,7 @@ valorEfectivo = max(0,
   + modHábitat(afinidad del animal con el hábitat)
   + modHabilidad          // 0: habilidades desactivadas (#010)
   + modEstado             // 0: reservado para estados futuros
-  + modDefensor           // solo la carta defensora: ruleset.defenderBonus (+5 en 0.2.0, 0 en 0.1.0)
+  + modDefensor           // solo la carta defensora: defenderBonus, más openingDefenderBonus en el duelo 1
 )
 ```
 
@@ -150,15 +150,16 @@ valorEfectivo = max(0,
 - Ambos valores pueden superar 100 (#021). La interfaz muestra el desglose, por ejemplo `110 = 100 + 10 (Tierra · Nativo)`.
 - En una defensa forzada, el valor efectivo de la carta defensora es 0 y no se calculan sus modificadores (tampoco la ventaja del defensor).
 - La ventaja del defensor (`roleModifier` en el desglose) compensa en parte que el atacante elija el eje del duelo (#025, #029).
+- **Primer duelo de la partida:** el defensor suma además `openingDefenderBonus` (+8 en 0.5.0: +26 en total). Compensa la ventaja de empezar, que en 0.4.0 era del 53–54 % (#048).
 
 ### 6.1 Modificador de hábitat
 
-| Afinidad | 0.2.0 (vigente) | 0.1.0 |
-|---|---|---|
-| Nativo | **+10** | +10 |
-| Adaptado | **+4** | +4 |
-| Neutral | **0** | 0 |
-| Hostil | **−10** | −15 |
+| Afinidad | 0.4.0 y 0.5.0 (vigente) | 0.2.0 y 0.3.0 | 0.1.0 |
+|---|---|---|---|
+| Nativo | **+15** | +10 | +10 |
+| Adaptado | **+6** | +4 | +4 |
+| Neutral | **0** | 0 | 0 |
+| Hostil | **−15** | −10 | −15 |
 
 La tabla de afinidades por animal está en [BALANCE.md](BALANCE.md) §4.
 
@@ -178,7 +179,7 @@ daño = clamp( round(damage.base + damage.k × margen), damage.min, damage.max )
 ```
 
 - `round` redondea al entero más cercano y las mitades hacia arriba (todos los valores son positivos).
-- Ruleset v0.1: `base = 20`, `k = 0.5`, `min = 20`, `max = 45` (#003).
+- Ruleset 0.5.0 (vigente): `base = 22`, `k = 0.5`, `min = 22`, `max = 50` (#048). Hasta 0.4.0: `base = 20`, `min = 20`, `max = 45` (#003).
 
 ### 7.3 Quién recibe el daño (#004)
 
@@ -353,22 +354,24 @@ Con estos datos, la pantalla de resultado y el **registro del combate** pueden e
 
 ## 14. Parámetros del ruleset
 
-Valores de la versión vigente **0.2.0**. Las diferencias con 0.1.0 se indican entre paréntesis.
+Valores de la versión vigente **0.5.0**. Entre paréntesis, la versión en que cambió cada valor.
 
 | Parámetro | Valor | Regla |
 |---|---|---|
 | `teamSize` | 4 | §3.1 |
 | `baseHp` | 100 | §3.2 |
-| `habitatModifiers` | Nativo +10, Adaptado +4, Neutral 0, Hostil **−10** (0.1.0: −15) | §6.1 |
-| `damage.base` | 20 | §7.2 |
+| `habitatModifiers` | Nativo **+15**, Adaptado **+6**, Neutral 0, Hostil **−15** (0.4.0; en 0.2.0 y 0.3.0: +10/+4/0/−10) | §6.1 |
+| `damage.base` | **22** (0.5.0; antes 20) | §7.2 |
 | `damage.k` | 0.5 | §7.2 |
-| `damage.min` | 20 | §7.2 |
-| `damage.max` | 45 | §7.2 |
+| `damage.min` | **22** (0.5.0; antes 20) | §7.2 |
+| `damage.max` | **50** (0.5.0; antes 45) | §7.2 |
 | `damage.counterRatio` | 0.5 | §7.3 |
 | `lockDuration` | 1 (participaciones) | §8 |
 | `maxDuels` | 30 | §10.2 |
 | `abilitiesEnabled` | `false` | §15 |
-| `defenderBonus` | **5** (0.1.0: 0): ventaja fija del defensor fuera de defensa forzada | §6, #029 |
+| `defenderBonus` | **18** (0.4.0; 0.2.0: 5; 0.1.0: 0): ventaja fija del defensor fuera de defensa forzada | §6, #029, #044 |
+| `openingDefenderBonus` | **8** (0.5.0): ventaja extra del defensor solo en el primer duelo | §6, #048 |
+| `secondTeamHpBonus` | 0 (*disponible, sin usar*: vitalidad extra de las cartas del equipo que no empieza) | #048 |
 | `hiddenTeams` | **`true`** (0.1.0: `false`): las cartas rivales no se ven hasta que participan en un duelo | §11, #028 |
 | `teamAttributeLock` | 0 (*disponible, sin usar*: ataques propios en que el atributo usado queda bloqueado para todo el equipo) | #025 B |
 | `habitatCooldown` | 0 (*disponible, sin usar*: ataques propios en que el equipo no puede repetir hábitat; error `HABITAT_LOCKED`) | #025 C |

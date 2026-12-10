@@ -14,6 +14,7 @@ import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import type { WorkerInput } from './experiment-worker.ts';
+import type { PolicyName } from './policies.ts';
 import { evaluate } from './report.ts';
 import type { SimulationSummary } from './summary.ts';
 import { applyVariant, type Variant } from './variants.ts';
@@ -28,6 +29,8 @@ export interface Experiment {
   readonly baseVersion: string;
   readonly sample: number;
   readonly seed: number;
+  /** Bots que juegan las partidas. Por defecto `greedy` (la IA Normal). */
+  readonly policy?: PolicyName;
   readonly criterion: Criterion;
   readonly variants: readonly Variant[];
 }
@@ -80,7 +83,7 @@ const rows = EXPERIMENT.variants.map((variant, i) => {
 const report = [
   `# Experimento: ${EXPERIMENT.title}`,
   '',
-  `> Base: balance ${EXPERIMENT.baseVersion} · política \`greedy\` · ${EXPERIMENT.sample.toLocaleString('es')} partidas por variante · semilla ${String(EXPERIMENT.seed)} · ${seconds.toFixed(0)} s`,
+  `> Base: balance ${EXPERIMENT.baseVersion} · política \`${EXPERIMENT.policy ?? 'greedy'}\` · ${EXPERIMENT.sample.toLocaleString('es')} partidas por variante · semilla ${String(EXPERIMENT.seed)} · ${seconds.toFixed(0)} s`,
   '> Leyenda de variantes: **A+n** ventaja defensiva +n · **Bn** el atributo del atacante queda bloqueado para su equipo n ataques · **Cn** el equipo no repite hábitat en n ataques · **aire neutral** los no voladores pasan de Hostil a Neutral en Aire.',
   `> **Criterio**: ${EXPERIMENT.criterion.label} Además, la variante debe respetar el presupuesto de BALANCE §2.`,
   '',
@@ -132,6 +135,7 @@ async function runPool(experiment: Experiment, size: number): Promise<Simulation
         variant,
         sample: experiment.sample,
         seed: experiment.seed,
+        policy: experiment.policy ?? 'greedy',
       };
       const worker = new Worker(workerUrl, { workerData: input });
       worker.once('message', (summary: SimulationSummary) => {

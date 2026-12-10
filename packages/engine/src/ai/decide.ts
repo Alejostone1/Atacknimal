@@ -5,6 +5,7 @@
  */
 import type { Action, DeclareAction, DefendAction } from '../actions.ts';
 import { computeCounterDamage, computeDamage, computeValue } from '../combat.ts';
+import { defenderBonusAt } from '../ruleset.ts';
 import type { Attribute, Habitat } from '../domain.ts';
 import { invariant } from '../errors.ts';
 import { getDefenseOptions, getLegalActions } from '../legal.ts';
@@ -94,7 +95,7 @@ function defenseValue(view: PlayerView, action: DefendAction): number {
   const c = card(view, action.cardId);
   return getDefenseOptions(view, view.viewerId, attribute).forced
     ? c.hp
-    : value(view, c, attribute, habitat, view.ruleset.defenderBonus);
+    : value(view, c, attribute, habitat, defenderBonusAt(view.ruleset, view.duelNumber));
 }
 
 /** ¿Es esta carta la mejor del equipo en ese atributo? Bloquearla debilita la defensa futura. */
@@ -139,7 +140,9 @@ function hardDefenseScore(view: PlayerView, action: DefendAction): number {
   const rules = view.ruleset.damage;
   const defender = card(view, action.cardId);
   const forced = getDefenseOptions(view, view.viewerId, attribute).forced;
-  const mine = forced ? 0 : value(view, defender, attribute, habitat, view.ruleset.defenderBonus);
+  const mine = forced
+    ? 0
+    : value(view, defender, attribute, habitat, defenderBonusAt(view.ruleset, view.duelNumber));
   const threat = estimateAttack(view, view.turn.attackerId, habitat, attribute);
   const lock = !forced && isTeamBest(view, defender, attribute, habitat) ? HARD_LOCK_COST : 0;
 

@@ -463,7 +463,7 @@ Decisión #042. Mismas reglas que 0.2.0 salvo la **ventaja defensiva +6** (era +
 - **Uso del atributo Ataque** algo por debajo del 6 %.
 - Re-medir con la IA Difícil además de los bots `greedy`.
 
-## 16. Versión de balance 0.4.0: 26 animales y especialistas marcados (vigente, Fase 10c)
+## 16. Versión de balance 0.4.0: 26 animales y especialistas marcados (Fase 10c)
 
 Decisiones #043 y #044. El usuario pidió que cada animal sea **fuerte en algo** y no todo tan igualado.
 
@@ -574,8 +574,81 @@ Picos en **negrita**, valles en *cursiva*. Hábitats en el orden Aire Agua Tierr
 | Lobo | 45.4 % | ✅ | 0.0 % | 3.6 % | 88.9 % |
 | Búho real | 44.2 % | ⚠️ | 10.0 % | 3.3 % | 89.5 % |
 
-### 16.4 Pendiente (Fase 12)
+### 16.4 Pendiente (resuelto en 0.5.0, §17)
 
 - **Primer jugador** algo por encima del objetivo (48–52 %), aunque mejor que en 0.3.0.
 - **"Los 20 mejores equipos"** no es fiable con 26 animales: cada equipo juega unas pocas partidas en la muestra, muchos empatan al 100 % y el orden decide la lista. Hay que exigir un mínimo de partidas por equipo.
 - Re-medir con la IA Difícil además de los bots `greedy`.
+
+## 17. Versión de balance 0.5.0: quien empieza ya no tiene ventaja (vigente, Fase 12)
+
+Datos: `packages/content/data/balance/0.5.0.json`. Informes: `packages/sim/reports/0.5.0/` (`greedy` es la IA Normal; `hard`, la Difícil). Decisión #048.
+
+### 17.1 Cambios respecto a 0.4.0
+
+| Cambio | 0.4.0 | 0.5.0 | Motivo |
+|---|---|---|---|
+| Ventaja extra del defensor en el **primer duelo** (`openingDefenderBonus`) | — | **+8** (+26 en total) | Quien empieza ganaba el 52,6 % (Normal) y el 53,8 % (Difícil) |
+| Daño por golpe (`damage.base` / `min` / `max`) | 20 / 20 / 45 | **22 / 22 / 50** | Partidas de 24,3–24,9 duelos (objetivo 16–24) |
+| Lobo: Ataque y Velocidad | 63 y 63 | **68 y 68** | 44,4–44,7 % con las dos IA |
+| Búho real: Agilidad y Resistencia | 72 y 60 | **77 y 65** | 44,5 % con la IA Normal |
+| Pitón reticulada: Ataque y Resistencia | 70 y 75 | **65 y 70** | 55,1 % con la IA Normal |
+
+Los tres perfiles siguen dentro del presupuesto de §2 (suma 470–490).
+
+### 17.2 Proceso
+
+1. **Herramienta:** "los 20 mejores equipos" ya no premia la suerte. Solo cuentan los equipos con 10 partidas o más, ordenados por el límite inferior del intervalo de Wilson al 95 %. El falso aviso del Cóndor andino en 0.4.0 (55 %) desaparece.
+2. **Medición de 0.4.0 con las dos IA** (100 000 partidas cada una). Con la Difícil ningún animal salía de rango, pero quien empezaba ganaba más (53,8 %).
+3. **Experimento `048`** (IA Difícil, 30 000 partidas por variante): ventaja extra en el primer duelo de +8, +16 o +24, o vitalidad extra para el segundo equipo de +5, +10 o +15. **+8 deja al primer jugador en 49,7 %**. La vitalidad compensa demasiado (+5 ya lo baja al 44,3 %) y alarga las partidas.
+4. **Experimento `048b`:** con el +8, el daño 22–50 baja la partida a 23,5 duelos sin sacar a ningún animal de rango (24–50 dejaba al Búho real fuera).
+5. **Experimento `048c`** (IA Normal, 40 000 partidas): retoques de Lobo, Búho real y Pitón. Se elige el más simple, solo números y sin tocar hábitats.
+6. **Comprobación final:** 100 000 partidas con cada IA (abajo).
+
+### 17.3 Resultado: ninguna alerta con ninguna de las dos IA
+
+| Métrica | IA Normal | IA Difícil | Objetivo |
+|---|---|---|---|
+| Win rate del primer jugador | 49,1 % | 50,1 % | 48–52 % |
+| Duelos por partida (media) | 22,7 | 23,5 | 16–24 |
+| Partidas que llegan al límite de duelos | 0,3 % | 0,4 % | ≤ 10 % |
+| Win rate del atacante por duelo | 87,0 % | 87,0 % | informativo (#029) |
+| Duelos empatados | 0,4 % | 0,5 % | < 5 % |
+| Defensas forzadas por partida | 0,6 | 0,8 | 0,5–2 |
+| Uso de atributos (Difícil) | — | 7,0–16,9 % | 6–22 % |
+| Uso de hábitats (Difícil) | — | 18,1–31,5 % | 10–40 % |
+
+| Animal | IA Normal | IA Difícil |
+|---|---|---|
+| Oso polar | 52,0 % | 53,8 % |
+| Rinoceronte | 54,1 % | 53,8 % |
+| Pitón reticulada | 54,5 % | 53,0 % |
+| Pingüino | 54,0 % | 52,7 % |
+| Colibrí | 54,0 % | 52,5 % |
+| Hipopótamo | 53,0 % | 52,4 % |
+| Jaguar | 50,1 % | 52,0 % |
+| Elefante | 52,2 % | 51,6 % |
+| Gorila | 51,8 % | 50,9 % |
+| Orca | 47,8 % | 50,8 % |
+| Tigre | 50,1 % | 50,6 % |
+| Oso pardo | 51,0 % | 50,4 % |
+| Halcón peregrino | 51,6 % | 50,3 % |
+| Tiburón blanco | 46,4 % | 49,8 % |
+| Murciélago | 50,7 % | 49,5 % |
+| Perezoso | 52,8 % | 49,5 % |
+| Ballena | 48,8 % | 49,3 % |
+| León | 46,9 % | 48,9 % |
+| Guepardo | 48,9 % | 48,7 % |
+| Orangután | 46,1 % | 47,8 % |
+| Águila real | 50,0 % | 47,8 % |
+| Ardilla | 47,5 % | 47,7 % |
+| Cóndor andino | 46,8 % | 47,3 % |
+| Búho real | 45,5 % | 46,6 % |
+| Cocodrilo | 46,9 % | 46,3 % |
+| Lobo | 46,5 % | 46,2 % |
+
+**Niveles de IA** (`reports/0.5.0/matchups/`, 4 000 partidas, lados alternos): Difícil contra Normal **66,3 %** (objetivo 60–70 %), Normal contra Fácil 63,6 % y Difícil contra Fácil 77,0 %. Cada nivel sigue ganando unas dos de cada tres partidas al anterior.
+
+### 17.4 Pendiente
+
+- **Habilidades** (#047): una para cada animal, en una fase propia, con las mismas mediciones antes y después.

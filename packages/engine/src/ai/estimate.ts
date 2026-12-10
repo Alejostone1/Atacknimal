@@ -2,6 +2,7 @@
  * Estimaciones que usa la IA a partir de lo que ve un jugador (nunca del estado completo).
  */
 import { computeValue } from '../combat.ts';
+import { defenderBonusAt } from '../ruleset.ts';
 import type { Attribute, Habitat } from '../domain.ts';
 import { getDefenseOptions } from '../legal.ts';
 import { isLocked } from '../locks.ts';
@@ -72,7 +73,7 @@ export function estimateDefense(
   habitat: Habitat,
   attribute: Attribute,
 ): number {
-  const bonus = view.ruleset.defenderBonus;
+  const bonus = defenderBonusAt(view.ruleset, view.duelNumber);
   const options = getDefenseOptions(view, defenderId, attribute);
   const known = options.forced
     ? 0

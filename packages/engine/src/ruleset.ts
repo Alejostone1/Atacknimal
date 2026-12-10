@@ -39,4 +39,16 @@ export interface Ruleset {
    * `false` = equipos públicos desde el inicio de la partida.
    */
   readonly hiddenTeams: boolean;
+  /**
+   * Ventaja extra del defensor solo en el primer duelo de la partida, para compensar a quien
+   * no empieza (docs/BALANCE.md §7.3, Fase 12). 0 = desactivada.
+   */
+  readonly openingDefenderBonus: number;
+  /** Vitalidad extra de cada carta del equipo que ataca en segundo lugar. 0 = desactivada. */
+  readonly secondTeamHpBonus: number;
+}
+
+/** Ventaja del defensor en un duelo concreto (no se aplica en defensa forzada). */
+export function defenderBonusAt(ruleset: Ruleset, duelNumber: number): number {
+  return ruleset.defenderBonus + (duelNumber === 1 ? ruleset.openingDefenderBonus : 0);
 }
