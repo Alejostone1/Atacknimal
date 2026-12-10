@@ -15,6 +15,16 @@ describe('protocolo', () => {
     expect(nicknameSchema.safeParse('Ñandú 2').success).toBe(true);
   });
 
+  it('normaliza los apodos para que lo que se ve igual sea igual (Fase 13)', () => {
+    // "Ñ" escrita como N + tilde combinada pasa a ser una sola letra.
+    expect(nicknameSchema.parse('N\u0303and\u00fa')).toBe('\u00d1and\u00fa');
+    expect(nicknameSchema.parse('Ana   Sofía')).toBe('Ana Sofía');
+    // Caracteres invisibles y de control, fuera.
+    expect(nicknameSchema.safeParse('Ana\u200bSofía').success).toBe(false);
+    expect(nicknameSchema.safeParse('Ana\u202eSofía').success).toBe(false);
+    expect(nicknameSchema.safeParse('Ana\nSofía').success).toBe(false);
+  });
+
   it('rechaza acciones mal formadas o con campos extra', () => {
     const ok = { actionId: 'abcdef1234', action: { type: 'defend', cardId: 'B1/wolf' } };
     expect(actSchema.safeParse(ok).success).toBe(true);

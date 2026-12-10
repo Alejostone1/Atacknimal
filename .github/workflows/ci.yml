@@ -15,6 +15,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Fase 13: ningún aviso alto de seguridad en las dependencias de producción.
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run check
       - run: npm run build
 

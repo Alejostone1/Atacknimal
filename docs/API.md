@@ -36,6 +36,7 @@ Resumen público de una sala. El código no distingue mayúsculas. La web lo con
 | `200` | `{ "code": "7F3K2J", "mode": "2v2", "status": "waiting", "players": 3, "capacity": 4, "joinable": true }` |
 | `400` | `{ "error": "INVALID_MESSAGE" }` (código mal formado) |
 | `404` | `{ "error": "ROOM_NOT_FOUND" }` |
+| `429` | `{ "error": "RATE_LIMITED" }` (demasiadas consultas desde la misma IP, ARCHITECTURE §10) |
 
 ---
 
@@ -49,7 +50,9 @@ Resumen público de una sala. El código no distingue mayúsculas. La web lo con
 
 El cliente web guarda el token en `sessionStorage`: cada pestaña es un jugador distinto y la sesión sobrevive a recargar la página.
 
-🔒 Los tokens viven en memoria y no están firmados ni caducan (ARCHITECTURE §10).
+Los tokens son aleatorios (122 bits) y viven en memoria. Un token sin conexiones ni sala se olvida pasado el margen de reconexión; después, el cliente recibe uno nuevo. No hay cuentas (#049).
+
+El servidor rechaza la conexión (`connect_error`) si llega desde una web que no está en `CORS_ORIGIN`, si la IP supera sus límites o si el servidor ya tiene el máximo de sesiones (ARCHITECTURE §10).
 
 ---
 
@@ -145,7 +148,7 @@ La única comunicación entre compañeros (GAME_RULES §9.2). El servidor los en
 | `ALREADY_IN_ROOM` | La sesión ya está en otra sala |
 | `MATCH_NOT_STARTED` | La acción no corresponde al estado de la sala |
 | `RULE_VIOLATION` | El motor rechazó la acción (el mensaje es el del motor) |
-| `RATE_LIMITED` | Demasiados marcadores seguidos (como mínimo 1 s entre uno y otro) |
+| `RATE_LIMITED` | Demasiados mensajes seguidos, demasiadas salas creadas o intentos de unirse desde la misma IP, servidor lleno, o marcadores con menos de 1 s entre uno y otro (ARCHITECTURE §10) |
 | `INTERNAL_ERROR` | Fallo inesperado del servidor (queda registrado) |
 
 ---

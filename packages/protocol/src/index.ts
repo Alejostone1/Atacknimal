@@ -25,13 +25,19 @@ export const roomCodeSchema = z
     'Código de sala inválido',
   );
 
-/** Apodo visible para el rival. 🔒 Sanitización completa pendiente (ARCHITECTURE §10). */
+/**
+ * Apodo visible para los demás. Solo letras, números, espacios, puntos y guiones (nada de
+ * símbolos, emojis ni caracteres invisibles), normalizado a NFC y sin espacios repetidos para que
+ * dos apodos que se ven iguales sean iguales (Fase 13, S7). La web además escapa todo texto.
+ */
 export const nicknameSchema = z
   .string()
+  .normalize('NFC')
   .trim()
   .min(1, 'Escribe un apodo')
   .max(20, 'Máximo 20 caracteres')
-  .regex(/^[\p{L}\p{N} _.-]+$/u, 'Usa letras, números, espacios, puntos o guiones');
+  .regex(/^[\p{L}\p{N} _.-]+$/u, 'Usa letras, números, espacios, puntos o guiones')
+  .transform((nickname) => nickname.replace(/ {2,}/g, ' '));
 
 /* ---------- Cliente → servidor ---------- */
 

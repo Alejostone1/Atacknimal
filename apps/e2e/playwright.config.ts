@@ -57,6 +57,8 @@ export default defineConfig({
         PORT: String(SERVER_PORT),
         DB_DRIVER: 'memory',
         RECONNECT_GRACE_SECONDS: String(RECONNECT_GRACE_SECONDS),
+        // El servidor rechaza WebSockets de otros orígenes (Fase 13): la web de pruebas es este.
+        CORS_ORIGIN: `http://localhost:${String(WEB_PORT)}`,
       },
     },
     {

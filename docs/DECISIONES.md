@@ -290,3 +290,41 @@ Las habilidades están desactivadas desde 0.1.0 (#010) para medir primero el bal
 - **Retoques de perfil:** Lobo (Ataque y Velocidad 68), Búho real (Agilidad 77, Resistencia 65) y Pitón (Ataque 65, Resistencia 70).
 - **Resultado:** ninguna alerta con la IA Normal ni con la Difícil en 100 000 partidas cada una (BALANCE §17). Las partidas ya guardadas conservan su versión: 0.4.0 sigue disponible para reproducirlas.
 - **Herramienta:** la lista de "los 20 mejores equipos" exige 10 partidas por equipo y ordena por el límite inferior de Wilson. Los experimentos pueden elegir la IA que juega (`policy`).
+
+## Fase 13 · Seguridad (2026-12-10)
+
+### Revisión inicial (lista de ARCHITECTURE §10)
+
+| # | Hallazgo | Riesgo | Arreglo propuesto |
+|---|---|---|---|
+| S1 | Librerías del servidor con fallos conocidos: `engine.io`, `ws` y `socket.io-adapter` permiten tumbar el servidor agotando su memoria (avisos altos de `npm audit`) | **Alto** | Actualizar (`npm audit fix`, sin cambios incompatibles). La CI fallará si vuelve a haber avisos altos en producción |
+| S2 | Cada conexión sin token crea una sesión que **nunca se borra**: miles de conexiones llenan los 512 MB del servidor gratuito | **Alto** | Borrar la sesión cuando no tiene conexiones ni sala, tras el margen de reconexión |
+| S3 | **Sin límites por cliente:** conexiones, salas creadas (cada conexión nueva puede crear una sala que vive 30 min), mensajes por segundo y consultas `/api/rooms/:code` (permitiría buscar salas a ciegas) | **Alto** | Límites por IP y por conexión (cubo de fichas), con la IP real detrás del proxy de Render. Quien abuse recibe `RATE_LIMITED` y, si insiste, se le desconecta |
+| S4 | La web no envía cabeceras de seguridad: sin CSP, se puede incrustar en otra página (*clickjacking*), sin `nosniff` ni `Referrer-Policy` | Medio | Cabeceras en `vercel.json`: CSP que solo permite el servidor de juego y las fotos de Wikimedia e iNaturalist, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` |
+| S5 | El WebSocket no comprueba el origen (el CORS de Socket.IO solo cubre el sondeo HTTP) | Bajo (el token va en la sesión de la pestaña, no en cookies) | Rechazar orígenes que no estén en `CORS_ORIGIN` (`allowRequest`) |
+| S6 | Los tokens de invitado no caducan | Bajo | Caducan con S2; son aleatorios de 122 bits, no hace falta firmarlos mientras vivan en memoria |
+| S7 | Apodos: ya limitados a letras, números, espacios, `.`, `_` y `-` (máx. 20) y React escapa todo el texto | Bajo | Normalizar (NFC, espacios repetidos) |
+| S8 | Base de datos (Neon): la cadena de conexión de producción se mostró en una conversación anterior; nunca estuvo en el repositorio (comprobado en todo el historial) | Medio | **Acción del usuario:** cambiar la contraseña en Neon y actualizar `DATABASE_URL` en Render. Opcional: un rol con solo los permisos de las 2 tablas del juego |
+| S9 | Librerías de desarrollo con avisos (`cross-spawn` en Windows, `minimatch`) | Bajo (no llegan a producción) | `npm audit fix` |
+| S10 | Anti-trampas: el servidor ya decide todo, las vistas van redactadas y las acciones son idempotentes | — | Contar los mensajes rechazados por sesión y desconectar a quien insista (junto con S3) |
+
+### ✅ #049 Cuentas de usuario: solo invitados (opción A)
+
+ARCHITECTURE §10 preveía "autenticación real". Hoy se juega como invitado con un apodo, sin datos personales.
+
+- **A. Seguir solo con invitados** y proteger el servidor con límites (S2–S3). No se guarda ningún dato personal: nada que filtrar, sin contraseñas ni correos, y apto para menores sin consentimiento parental.
+- **B. Cuentas opcionales** (correo o Google) para guardar historial y estadísticas. Exige política de privacidad, recuperación de contraseña, protección de datos (y de menores) y un proveedor de identidad. Es mucho trabajo y hoy no hay ninguna función que lo necesite.
+
+**Decidido (2026-12-10): A**, como se recomendó. Si más adelante hay ranking o progreso guardado, se reabre como fase propia.
+
+### ✅ #050 Arreglos de seguridad de la Fase 13
+
+Todos los hallazgos de la tabla anterior quedan resueltos salvo S8, que depende del usuario:
+
+- **S1 y S9:** `npm audit` sin avisos. `ws` se fuerza a ^8.23.2 con `overrides`, porque `engine.io-client` fijaba una versión con fallo, aunque el navegador no la usa. eslint y typescript-eslint, actualizados. La CI ejecuta `npm audit --omit=dev --audit-level=high`.
+- **S2, S3, S5, S6 y S10:** límites, limpieza de sesiones y comprobación de origen en el servidor (ARCHITECTURE §10), con 7 pruebas nuevas.
+  - **Por qué la IP se lee de `cf-connecting-ip`:** Render pasa por Cloudflare, y sin cabecera todas las conexiones parecerían venir del proxy.
+  - **Si falta la cabecera, los límites por IP no se aplican** (en lugar de bloquear a todos a la vez), porque los límites globales y por conexión ya protegen la memoria.
+- **S4:** cabeceras de seguridad en `vercel.json`. La vista previa local las envía también, y las 51 pruebas e2e pasan con ellas: la CSP no bloquea fotos, Phaser ni el servidor de juego.
+- **S7:** apodos normalizados (NFC, sin espacios repetidos) y prueba de que los caracteres invisibles se rechazan.
+- **S8:** pasos para cambiar la contraseña de Neon en DEPLOY.md. Pendiente de que el usuario lo haga: es una credencial y no se maneja desde aquí.

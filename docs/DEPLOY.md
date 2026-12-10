@@ -62,6 +62,17 @@ Sin `DATABASE_URL` el servidor guarda en memoria (`DB_DRIVER=memory` en `render.
 
 Las tablas se crean solas al arrancar (migraciones de [DATABASE.md](DATABASE.md)). La cadena es un **secreto**: no la pegues en el código ni en el chat.
 
+### Cambiar la contraseña de la base de datos
+
+Hazlo si la cadena de conexión se ha visto en algún sitio (un chat, una captura, un correo). El juego no pierde datos.
+
+1. **neon.tech** → tu proyecto → **Roles** (o **Branches → main → Roles**) → el rol de la base de datos → **Reset password**.
+2. Copia la **connection string** nueva.
+3. Render → servicio `atacknimal-server` → **Environment** → edita `DATABASE_URL` y pega la cadena nueva → **Save changes**. Render reinicia el servidor solo.
+4. Comprueba que `https://atacknimal-server.onrender.com/health` responde con `"storage":"postgres"`.
+
+La cadena antigua deja de funcionar en cuanto cambias la contraseña.
+
 ## Paso 5 · Probar
 
 1. Abre tu dominio de Vercel en el celular → **Crear sala**.
@@ -86,4 +97,7 @@ Las tablas se crean solas al arrancar (migraciones de [DATABASE.md](DATABASE.md)
 | Render falla al arrancar | Revisa en sus *logs* que use Node 24 (`NODE_VERSION` en `render.yaml`) |
 | Render: "Ran out of memory (used over 512MB)" | Falta `DB_DRIVER=memory` y se está cargando PGlite |
 
-🔒 Pendiente antes de un uso más amplio: ARCHITECTURE §10 (límites de peticiones, sesiones firmadas, límite de tiempo para elegir equipo).
+| La sala no conecta desde una vista previa de Vercel (`atacknimal-git-…vercel.app`) | El servidor solo acepta las webs de `CORS_ORIGIN`. Añade ese dominio, separado por comas, si quieres probar online desde una vista previa |
+| "Vas demasiado rápido" o "El servidor está lleno" | Límites contra abusos (ARCHITECTURE §10). Con un uso normal no aparecen |
+
+Seguridad: ARCHITECTURE §10. Variables opcionales del servidor: `CLIENT_IP_HEADER` (por defecto `cf-connecting-ip`; `none` desactiva los límites por IP), `MAX_SESSIONS` (5 000) y `MAX_ROOMS` (1 000).

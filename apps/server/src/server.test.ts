@@ -19,6 +19,7 @@ import type { AddressInfo } from 'node:net';
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ServerConfig } from './config.ts';
+import { DEFAULT_LIMITS, type LimitConfig } from './limits.ts';
 import { openRepository, type LocalDriver, type MatchRepository } from './db/repository.ts';
 import { buildServer, type GameServerHandle } from './server.ts';
 
@@ -47,7 +48,16 @@ let repository: MatchRepository;
 let url: string;
 const clients: TestClient[] = [];
 
-function config(overrides: Partial<ServerConfig['timers']> = {}): ServerConfig {
+/** Límites holgados: estas pruebas juegan partidas enteras a toda velocidad. */
+const RELAXED: LimitConfig = {
+  ...DEFAULT_LIMITS,
+  messageRate: { capacity: 10_000, refillPerSecond: 10_000 },
+};
+
+function config(
+  overrides: Partial<ServerConfig['timers']> = {},
+  limits: LimitConfig = RELAXED,
+): ServerConfig {
   return {
     port: 0,
     host: '127.0.0.1',
@@ -63,25 +73,28 @@ function config(overrides: Partial<ServerConfig['timers']> = {}): ServerConfig {
       teamSelectMs: 60_000,
       ...overrides,
     },
+    limits,
   };
 }
 
 async function start(
   timers: Partial<ServerConfig['timers']> = {},
   localDriver: LocalDriver = 'pglite',
+  limits: LimitConfig = RELAXED,
 ): Promise<void> {
   repository = await openRepository({ localDriver });
-  server = buildServer({ config: config(timers), repository });
+  server = buildServer({ config: config(timers, limits), repository });
   await server.http.listen({ port: 0, host: '127.0.0.1' });
   const { port } = server.http.server.address() as AddressInfo;
   url = `http://127.0.0.1:${String(port)}`;
 }
 
-function client(token?: string): Promise<TestClient> {
+function client(token?: string, headers: Record<string, string> = {}): Promise<TestClient> {
   const socket: ClientSocket = connect(url, {
     transports: ['websocket'],
     forceNew: true,
     auth: token === undefined ? {} : { token },
+    extraHeaders: headers,
   });
   const updates: MatchUpdate[] = [];
   const listeners = new Set<() => void>();
@@ -646,5 +659,111 @@ describe('tiempos y abandono', () => {
     expect((await b.call('room:leave')).ok).toBe(true);
     await a.waitFor(() => a.room?.status === 'closed');
     expect(server.rooms.has(code)).toBe(false);
+  });
+});
+
+/** Intenta conectar y dice si el servidor aceptó la conexión. */
+function tryConnect(headers: Record<string, string> = {}): Promise<boolean> {
+  const socket: ClientSocket = connect(url, {
+    transports: ['websocket'],
+    forceNew: true,
+    reconnection: false,
+    extraHeaders: headers,
+  });
+  return new Promise((resolve) => {
+    socket.once('session', () => {
+      clients.push({ socket } as TestClient);
+      resolve(true);
+    });
+    socket.once('connect_error', () => {
+      socket.disconnect();
+      resolve(false);
+    });
+  });
+}
+
+async function restartWith(
+  limits: Partial<LimitConfig>,
+  timers: Partial<ServerConfig['timers']> = {},
+): Promise<void> {
+  for (const c of clients.splice(0)) c.socket.disconnect();
+  await server.close();
+  await repository.close();
+  await start(timers, 'pglite', { ...RELAXED, ...limits });
+}
+
+describe('límites contra abusos (Fase 13)', () => {
+  it('olvida las sesiones sin conexión ni sala tras el margen de reconexión', async () => {
+    await restartWith({ sweepIntervalMs: 20 }, { reconnectGraceMs: 50 });
+    const a = await client();
+    expect(server.sessions.size).toBe(1);
+    a.socket.disconnect();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(server.sessions.size).toBe(0);
+  });
+
+  it('no olvida a quien está en una sala esperando reconectar', async () => {
+    await restartWith({ sweepIntervalMs: 20 }, { reconnectGraceMs: 60_000 });
+    const { a } = await pair();
+    a.socket.disconnect();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(server.sessions.size).toBe(2);
+  });
+
+  it('responde RATE_LIMITED a quien manda mensajes demasiado rápido y luego lo desconecta', async () => {
+    await restartWith({
+      messageRate: { capacity: 3, refillPerSecond: 0.001 },
+      maxRejectedMessages: 2,
+    });
+    const a = await client();
+    const replies = [];
+    for (let i = 0; i < 5; i++)
+      replies.push(await a.call('room:join', { code: 'ZZZZZZ', nickname: 'Ana' }));
+    expect(replies.slice(0, 3).every((r) => !r.ok && r.error.code === 'ROOM_NOT_FOUND')).toBe(true);
+    expect(replies.slice(3).every((r) => !r.ok && r.error.code === 'RATE_LIMITED')).toBe(true);
+    // El tercer rechazo supera el máximo (2): el servidor corta la conexión.
+    const dropped = new Promise((resolve) => a.socket.once('disconnect', resolve));
+    a.socket.emit('room:leave', () => undefined);
+    await dropped;
+    expect(a.socket.connected).toBe(false);
+  });
+
+  it('limita las salas creadas por IP y las conexiones simultáneas por IP', async () => {
+    await restartWith({
+      createRoomRate: { capacity: 1, refillPerSecond: 0.001 },
+      maxConnectionsPerIp: 2,
+    });
+    const ip = { 'cf-connecting-ip': '203.0.113.7' };
+    const a = await client(undefined, ip);
+    const b = await client(undefined, ip);
+    expect((await a.call('room:create', { nickname: 'Ana' })).ok).toBe(true);
+    const second = await b.call('room:create', { nickname: 'Beto' });
+    expect(!second.ok && second.error.code).toBe('RATE_LIMITED');
+    expect(await tryConnect(ip)).toBe(false);
+    // Otra IP no se ve afectada.
+    expect(await tryConnect({ 'cf-connecting-ip': '198.51.100.9' })).toBe(true);
+  });
+
+  it('limita las consultas HTTP de salas por IP', async () => {
+    await restartWith({ lookupRate: { capacity: 2, refillPerSecond: 0.001 } });
+    const ask = (): Promise<Response> =>
+      fetch(`${url}/api/rooms/ZZZZZZ`, { headers: { 'cf-connecting-ip': '203.0.113.8' } });
+    expect((await ask()).status).toBe(404);
+    expect((await ask()).status).toBe(404);
+    expect((await ask()).status).toBe(429);
+  });
+
+  it('no acepta sesiones nuevas por encima del tope global', async () => {
+    await restartWith({ maxSessions: 1 });
+    const a = await client();
+    expect(await tryConnect()).toBe(false);
+    // Quien ya tiene sesión sí puede reconectar.
+    const again = await client(a.token ?? undefined);
+    expect(again.token).toBe(a.token);
+  });
+
+  it('rechaza el WebSocket de una web que no es la nuestra', async () => {
+    expect(await tryConnect({ Origin: 'https://otro.example' })).toBe(false);
+    expect(await tryConnect({ Origin: 'http://localhost:5173' })).toBe(true);
   });
 });

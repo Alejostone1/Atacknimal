@@ -3,8 +3,8 @@ import { randomInt } from 'node:crypto';
 
 /**
  * Código corto de sala (por ejemplo, 7F3K2J), con un alfabeto sin caracteres ambiguos.
- * 🔒 Con 31⁶ ≈ 887 millones de combinaciones no es adivinable a mano, pero falta limitar
- * los intentos de unión por cliente (ARCHITECTURE §10).
+ * Con 31⁶ ≈ 887 millones de combinaciones y los intentos de unión limitados por IP
+ * (ARCHITECTURE §10), buscar salas a ciegas no es práctico.
  */
 export function generateRoomCode(isTaken: (code: string) => boolean): string {
   for (let attempt = 0; attempt < 100; attempt++) {

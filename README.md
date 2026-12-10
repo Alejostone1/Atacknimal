@@ -25,6 +25,7 @@
 | 10c · Juego más vivo y 26 animales | ✅ Cerrada (26 fotos aprobadas) | Decisiones #043–#044 · [`docs/BALANCE.md`](docs/BALANCE.md) §16 |
 | 11 · QA | ✅ Cerrada | Decisiones #045–#046 · `npm run test:e2e` |
 | 12 · Balance | ✅ Cerrada (balance 0.5.0, sin alertas) | Decisiones #047–#048 · [`docs/BALANCE.md`](docs/BALANCE.md) §17 |
+| 13 · Seguridad | ✅ Cerrada | Decisiones #049–#050 · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §10 |
 
 Hoja de ruta completa: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

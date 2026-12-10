@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LOCAL_DRIVERS, type LocalDriver } from './db/repository.ts';
+import { DEFAULT_LIMITS, type LimitConfig } from './limits.ts';
 
 /** Una variable definida pero vacía (habitual en paneles de despliegue) cuenta como ausente. */
 const emptyAsMissing = (value: unknown): unknown =>
@@ -7,7 +8,7 @@ const emptyAsMissing = (value: unknown): unknown =>
 
 /**
  * Configuración por variables de entorno, validada al arrancar (ver .env.example).
- * 🔒 SEGURIDAD PENDIENTE: autenticación, rate limiting y orígenes estrictos (ARCHITECTURE §10).
+ * Los límites contra abusos están en limits.ts (Fase 13); aquí solo los que conviene ajustar.
  */
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3001),
@@ -34,6 +35,14 @@ const envSchema = z.object({
   ROOM_WAIT_MINUTES: z.coerce.number().positive().default(30),
   /** Tiempo para que todos confirmen su equipo; si no, la sala se cierra. */
   TEAM_SELECT_SECONDS: z.coerce.number().positive().default(180),
+  /**
+   * Cabecera con la IP real del cliente detrás del proxy (Render pasa por Cloudflare).
+   * "none" desactiva los límites por IP (quedan los globales).
+   */
+  CLIENT_IP_HEADER: z.preprocess(emptyAsMissing, z.string().default('cf-connecting-ip')),
+  /** Sesiones de invitado y salas a la vez (protegen la memoria del servidor). */
+  MAX_SESSIONS: z.coerce.number().int().positive().default(DEFAULT_LIMITS.maxSessions),
+  MAX_ROOMS: z.coerce.number().int().positive().default(DEFAULT_LIMITS.maxRooms),
 });
 
 export interface ServerConfig {
@@ -44,6 +53,7 @@ export interface ServerConfig {
   readonly localDriver: LocalDriver;
   readonly corsOrigins: readonly string[];
   readonly timers: TimerConfig;
+  readonly limits: LimitConfig;
 }
 
 export interface TimerConfig {
@@ -71,6 +81,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
       reconnectGraceMs: parsed.RECONNECT_GRACE_SECONDS * 1000,
       roomWaitMs: parsed.ROOM_WAIT_MINUTES * 60_000,
       teamSelectMs: parsed.TEAM_SELECT_SECONDS * 1000,
+    },
+    limits: {
+      ...DEFAULT_LIMITS,
+      clientIpHeader:
+        parsed.CLIENT_IP_HEADER.toLowerCase() === 'none'
+          ? undefined
+          : parsed.CLIENT_IP_HEADER.toLowerCase(),
+      maxSessions: parsed.MAX_SESSIONS,
+      maxRooms: parsed.MAX_ROOMS,
     },
   };
 }

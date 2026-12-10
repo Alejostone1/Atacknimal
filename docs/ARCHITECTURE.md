@@ -281,15 +281,20 @@ Las dependencias se instalan con versión exacta (`--save-exact`) y el `package-
 
 ---
 
-## 10. 🔒 Seguridad pendiente
+## 10. 🔒 Seguridad (Fase 13)
 
-No bloquea el desarrollo actual. Se abordará en la Fase 13:
+Revisión completa y arreglos en DECISIONES (Fase 13, hallazgos S1–S10 y #049).
 
-- Autenticación real (hoy: invitado con apodo y *token* aleatorio en memoria, sin firma ni caducidad) y autorización por sala.
-- *Rate limiting* en REST y WebSocket; protección de los *handshakes* de Socket.IO.
-- Códigos de sala no enumerables y *tokens* de invitación firmados con caducidad.
-- Sanitización de apodos y de cualquier texto de usuario.
-- Gestión de secretos fuera del repositorio; rol de PostgreSQL con mínimos privilegios.
-- CORS y CSP estrictos.
-- Límite de salas por sesión o por IP. Hoy solo hay un tope de tamaño por mensaje WebSocket (16 KB).
-- Anti-trampas: ya previsto por diseño (servidor autoritativo, vistas redactadas, acciones idempotentes). Falta auditoría y detección de patrones anómalos.
+- **Sin cuentas (#049):** se juega como invitado con un apodo. La sesión es un token aleatorio de 122 bits en memoria; se olvida cuando lleva el margen de reconexión sin conexiones ni sala. No se guarda ningún dato personal.
+- **Límites contra abusos** (`apps/server/src/limits.ts`), con cubos de fichas:
+  - por conexión: 30 mensajes de golpe y 10 por segundo. Quien supera el límite recibe `RATE_LIMITED` y, tras 50 rechazos, se le desconecta;
+  - por IP: 20 conexiones simultáneas, conexiones nuevas, salas creadas (5 de golpe y 1 cada 30 s) e intentos de unirse o consultar salas (20 de golpe y 1 cada 2 s, contra la búsqueda de códigos a ciegas);
+  - globales: 5 000 sesiones y 1 000 salas a la vez, para proteger la memoria.
+- **IP real:** cabecera `CLIENT_IP_HEADER` (por defecto `cf-connecting-ip`, que pone Cloudflare delante de Render). Si una petición no la trae, no se aplican los límites por IP; siguen los globales y los de conexión.
+- **Origen:** el WebSocket solo acepta las webs de `CORS_ORIGIN` (o clientes sin cabecera Origin), igual que la consulta HTTP de salas.
+- **Mensajes:** todos se validan con zod (`@atacknimal/protocol`), con un tamaño máximo de 16 KB. Los apodos solo admiten letras, números, espacios, puntos y guiones, normalizados a NFC.
+- **Anti-trampas:** el servidor es autoritativo, envía vistas redactadas y las acciones son idempotentes.
+- **Web:** cabeceras en `vercel.json`, que la vista previa local también envía para que las pruebas e2e las comprueben: CSP (solo el propio dominio, el servidor de juego y las fotos de Wikimedia e iNaturalist), `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y HSTS (lo pone Vercel). React escapa todo el texto.
+- **Dependencias:** `npm audit` sin avisos. La CI falla si aparece un aviso alto en las dependencias de producción.
+- **Secretos:** fuera del repositorio (comprobado en todo el historial). `DATABASE_URL` solo vive en Render ([DEPLOY.md](DEPLOY.md)).
+- **Pendiente si el juego crece:** cuentas (#049), sesiones compartidas entre varias instancias del servidor y detección de patrones anómalos más allá de los límites.
